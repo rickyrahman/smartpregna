@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SmartPregna — Sehat Ibu, Bahagia Buah Hati</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pink:#F4577D; --pink-dark:#E63E68; --pink-soft:#FDE8EE; --pink-line:#F9C3D2;
+  --navy:#0C1B2A; --navy-2:#13283C; --navy-3:#1C3650;
+  --teal:#2EC4B6; --teal-soft:#E2F7F4;
+  --amber:#F5B82E; --amber-soft:#FDF3DA;
+  --green:#34C77B; --green-soft:#E4F8EE;
+  --red:#F25555; --red-soft:#FDE7E7;
+  --blue:#4D8DF6; --blue-soft:#E8F0FE;
+  --ink:#16202B; --ink-2:#5A6878; --ink-3:#93A0AD;
+  --bg:#F6F7F9; --card:#FFFFFF; --line:#ECEFF3;
+  --r:18px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:#0A1420;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:18px}
+body::before{content:"";position:fixed;inset:0;background:
+  radial-gradient(600px 400px at 15% 20%, rgba(244,87,125,.14), transparent 60%),
+  radial-gradient(700px 500px at 85% 80%, rgba(46,196,182,.12), transparent 60%);pointer-events:none}
+.phone{width:100%;max-width:402px;height:min(860px,calc(100vh - 36px));background:var(--bg);border-radius:38px;overflow:hidden;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 10px #1A2736,0 0 0 12px #2A3A4C;display:flex;flex-direction:column}
+/* status bar */
+.statusbar{height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:12.5px;font-weight:700;color:var(--ink);flex:none;position:relative;z-index:5}
+.statusbar.light{color:#fff}
+.statusbar .icons{display:flex;gap:5px;align-items:center;font-size:11px;letter-spacing:1px}
+/* screens */
+.screen{position:absolute;inset:0;display:none;flex-direction:column;background:var(--bg);overflow:hidden}
+.screen.active{display:flex;animation:fadeIn .28s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.pad{padding:8px 18px 18px}
+/* topbar */
+.topbar{display:flex;align-items:center;gap:12px;padding:10px 18px;flex:none}
+.topbar h1{font-size:17px;font-weight:800;color:var(--ink);flex:1;text-align:center;margin-right:38px}
+.backbtn{width:38px;height:38px;border-radius:12px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;color:var(--ink);box-shadow:0 1px 4px rgba(12,27,42,.05)}
+.backbtn:active{transform:scale(.94)}
+/* buttons */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px;border:none;border-radius:16px;background:var(--pink);color:#fff;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(244,87,125,.32);transition:transform .12s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.btn.navy{background:var(--navy-2);box-shadow:0 8px 20px rgba(12,27,42,.3)}
+/* cards */
+.card{background:var(--card);border-radius:var(--r);border:1px solid var(--line);padding:16px;box-shadow:0 2px 10px rgba(12,27,42,.04)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:11.5px;font-weight:700}
+.chip.amber{background:var(--amber-soft);color:#B7821A}
+.chip.green{background:var(--green-soft);color:#1F9457}
+.chip.red{background:var(--red-soft);color:var(--red)}
+.chip.teal{background:var(--teal-soft);color:#168B7F}
+/* bottom nav */
+.bottomnav{flex:none;display:flex;background:#fff;border-top:1px solid var(--line);padding:8px 6px calc(10px + env(safe-area-inset-bottom))}
+.bottomnav button{flex:1;background:none;border:none;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:600;color:var(--ink-3);cursor:pointer;padding:4px 0}
+.bottomnav button .ni{font-size:19px;line-height:1}
+.bottomnav button.on{color:var(--pink)}
+.bottomnav.dark{background:var(--navy);border-top-color:var(--navy-3)}
+.bottomnav.dark button{color:#6E839A}
+.bottomnav.dark button.on{color:var(--teal)}
+/* toast */
+#toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:11px 18px;border-radius:14px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:.3s;z-index:90;max-width:85%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* modal */
+.modal{position:absolute;inset:0;background:rgba(10,20,32,.55);display:none;align-items:flex-end;z-index:80;backdrop-filter:blur(2px)}
+.modal.open{display:flex}
+.sheet{background:#fff;width:100%;border-radius:26px 26px 0 0;padding:20px 20px calc(22px + env(safe-area-inset-bottom));max-height:82%;overflow-y:auto;animation:up .3s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet .grab{width:42px;height:5px;border-radius:99px;background:var(--line);margin:0 auto 14px}
+.sheet h3{font-size:17px;font-weight:800;color:var(--ink);margin-bottom:14px}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:12.5px;font-weight:700;color:var(--ink-2);margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:13px;font-family:inherit;font-size:14px;color:var(--ink);background:#fff;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--pink)}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:18px 0 10px}
+.sectionhead h2{font-size:14.5px;font-weight:800;color:var(--ink)}
+.sectionhead a{font-size:12px;font-weight:700;color:var(--pink);cursor:pointer;text-decoration:none}
+.row{display:flex;align-items:center;gap:12px}
+.iconcircle{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.tag-r{margin-left:auto;font-size:12px;font-weight:700}
+/* progress ring */
+.ring{position:relative;width:92px;height:92px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+/* tabs */
+.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs .tab{padding:9px 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+.tabs .tab.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.avatar{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;flex:none}
+.muted{color:var(--ink-3);font-size:12px}
+.hide{display:none!important}
+@media (max-width:430px){body{padding:0}.phone{max-width:100%;height:100vh;height:100dvh;border-radius:0;box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+<div id="toast"></div>
+
+<!-- ============ 1. SPLASH ============ -->
+<section class="screen active" id="s-splash" style="background:linear-gradient(160deg,#0C1B2A 0%,#0E2236 55%,#0C1B2A 100%);cursor:pointer" onclick="go('s-onboard')">
+  <div class="statusbar light"><span>9:41</span><span class="icons">▮▮▮ ⏤ ▰</span></div>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;position:relative;overflow:hidden">
+    <svg width="110" height="110" viewBox="0 0 110 110" style="filter:drop-shadow(0 8px 30px rgba(244,87,125,.45))">
+      <circle cx="55" cy="55" r="52" fill="rgba(244,87,125,.12)"/>
+      <path d="M55 26c-9 0-16 7-16 16 0 14 10 22 16 36 6-14 16-22 16-36 0-9-7-16-16-16z" fill="#F4577D"/>
+      <path d="M55 50c-4.5 0-8 3.4-8 7.8 0 6 4.6 9.4 8 14.2 3.4-4.8 8-8.2 8-14.2 0-4.4-3.5-7.8-8-7.8z" fill="#FFD9E4"/>
+    </svg>
+    <div style="text-align:center">
+      <div style="font-size:30px;font-weight:800;color:#fff;letter-spacing:-.5px">Smart<span style="color:var(--pink)">Pregna</span></div>
+      <div style="margin-top:8px;color:var(--teal);font-size:13.5px;font-weight:600">Sehat Ibu, Bahagia Buah Hati</div>
+    </div>
+    <svg viewBox="0 0 400 120" style="position:absolute;bottom:-6px;left:0;width:100%;opacity:.6" preserveAspectRatio="none">
+      <path d="M0 80 Q60 30 120 70 T240 60 T400 70 V120 H0 Z" fill="none" stroke="#2EC4B6" stroke-width="1.4" opacity=".8"/>
+      <path d="M0 95 Q70 50 140 88 T280 78 T400 88" fill="none" stroke="#F4577D" stroke-width="1.4" opacity=".8"/>
+      <path d="M0 70 Q90 110 180 62 T360 76 T400 60" fill="none" stroke="#3D5A78" stroke-width="1.2"/>
+    </svg>
+    <div style="position:absolute;bottom:26px;color:#5A7088;font-size:11.5px;font-weight:600">Ketuk untuk mulai</div>
+  </div>
+</section>
+
+<!-- ============ 2. ONBOARDING ============ -->
+<section class="screen" id="s-onboard" style="background:#fff">
+  <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮ ⏤ ▰</span></div>
+  <div style="text-align:right;padding:6px 20px"><a style="font-size:13px;font-weight:700;color:var(--pink);cursor:pointer" onclick="go('s-login')">Lewati</a></div>
+  <div class="scroll pad" style="display:flex;flex-direction:column">
+    <div id="ob-slides" style="flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center"></div>
+    <div style="display:flex;gap:7px;justify-content:center;margin:18px 0" id="ob-dots"></div>
+    <button class="btn" onclick="obNext()">Selanjutnya <span style="font-size:17px">→</span></button>
+  </div>
+</section>
+
+<!-- ============ 3. LOGIN / REGISTER ============ -->
+<section class="screen" id="s-login" style="background:#fff">
+  <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮ ⏤ ▰</span></div>
+  <div class="topbar"><div class="backbtn" onclick="go('s-onboard')">‹</div></div>
+  <div class="scroll pad">
+    <div style="text-align:center;margin:6px 0 22px">
+      <div style="font-size:22px;font-weight:800;color:var(--ink)">Selamat Datang<br>di Smart<span style="color:var(--pink)">Pregna</span></div>
+      <div class="muted" style="margin-top:7px;font-size:13px" id="auth-sub">Masuk untuk melanjutkan</div>
+    </div>
+    <div style="display:flex;border-bottom:1.5px solid var(--line);margin-bottom:20px">
+      <button class="authtab on" id="at-masuk" onclick="authTab('masuk')">Masuk</button>
+      <button class="authtab" id="at-daftar" onclick="authTab('daftar')">Daftar</button>
+    </div>
+    <div class="field" id="f-nama" style="display:none"><label>Nama Lengkap</label><input type="text" placeholder="Ibu Rina Wijaya" id="in-nama"></div>
+    <div class="field"><label>Email atau No. HP</label><input type="text" placeholder="contoh@email.com"></div>
+    <div class="field"><label>Password</label>
+      <div style="position:relative"><input type="password" value="rahasia123" id="in-pass" style="padding-right:46px">
+      <span onclick="togglePass()" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:16px">👁️</span></div>
+    </div>
+    <div style="text-align:right;margin:-4px 0 16px"><a style="font-size:12px;font-weight:700;color:var(--pink);cursor:pointer" onclick="toast('Link reset password dikirim ke email Anda 📩')">Lupa password?</a></div>
+    <button class="btn" id="auth-btn" onclick="doLogin()">Masuk</button>
+    <div style="display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--ink-3);font-size:12px">
+      <div style="flex:1;height:1px;background:var(--line)"></div>atau masuk dengan<div style="flex:1;height:1px;background:var(--line)"></div>
+    </div>
+    <div style="display:flex;gap:14px;justify-content:center">
+      <button class="socbtn" onclick="socLogin('Google')"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.3H12v4.5h5.9c-.3 1.4-1 2.6-2.2 3.4v2.8h3.6c2.1-1.9 3.3-4.8 3.3-8.4z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.3 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.6H2.1v2.9C3.9 20.5 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.8 14c-.2-.7-.4-1.4-.4-2.1s.1-1.4.4-2.1V6.9H2.1C1.4 8.4 1 10.2 1 12s.4 3.6 1.1 5.1L5.8 14z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2C17.5 2.1 15 1 12 1 7.7 1 3.9 3.5 2.1 6.9L5.8 9.8c.9-2.6 3.3-4.4 6.2-4.4z"/></svg></button>
+      <button class="socbtn" onclick="socLogin('Apple')"><svg width="20" height="20" viewBox="0 0 24 24" fill="#111"><path d="M17.05 12.54c0-2.3 1.88-3.4 1.97-3.46-1.07-1.57-2.74-1.79-3.34-1.81-1.42-.14-2.77.84-3.49.84-.72 0-1.83-.82-3.01-.8-1.55.02-2.98.9-3.78 2.29-1.61 2.8-.41 6.93 1.16 9.2.77 1.11 1.68 2.36 2.88 2.31 1.16-.05 1.6-.75 3-.75s1.79.75 3.01.73c1.24-.02 2.03-1.13 2.79-2.25.88-1.29 1.24-2.54 1.26-2.6-.03-.01-2.42-.93-2.45-3.7zM14.74 5.6c.64-.78 1.07-1.86.95-2.94-.92.04-2.03.61-2.69 1.39-.59.69-1.11 1.79-.97 2.85 1.02.08 2.07-.52 2.71-1.3z"/></svg></button>
+      <button class="socbtn" onclick="socLogin('Facebook')"><svg width="20" height="20" viewBox="0 0 24 24" fill="#1877F2"><path d="M24 12c0-6.63-5.37-12-12-12S0 5.37 0 12c0 6 4.39 10.95 10.13 11.85v-8.38H7.08V12h3.05V9.36c0-3 1.79-4.67 4.53-4.67 1.31 0 2.69.23 2.69.23v2.95h-1.52c-1.49 0-1.96.93-1.96 1.88V12h3.33l-.53 3.47h-2.8v8.38C19.61 22.95 24 18 24 12z"/></svg></button>
+    </div>
+    <div style="text-align:center;margin-top:22px;font-size:12.5px;color:var(--ink-2)">Belum punya akun? <a style="color:var(--pink);font-weight:700;cursor:pointer" onclick="authTab('daftar')">Daftar sekarang</a></div>
+  </div>
+</section>
+<style>
+.authtab{flex:1;background:none;border:none;font-family:inherit;font-size:14px;font-weight:700;color:var(--ink-3);padding:11px 0;cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-1.5px}
+.authtab.on{color:var(--pink);border-bottom-color:var(--pink)}
+.socbtn{width:52px;height:52px;border-radius:50%;border:1.5px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.socbtn:active{transform:scale(.93)}
+</style>
+
+<!-- ============ 4. HOME DASHBOARD ============ -->
+<section class="screen" id="s-home">
+  <div style="background:linear-gradient(165deg,var(--navy) 0%,var(--navy-2) 100%);padding-bottom:14px;flex:none">
+    <div class="statusbar light"><span>9:41</span><span class="icons">▮▮▮ ⏤ ▰</span></div>
+    <div style="display:flex;align-items:center;padding:8px 18px 4px;gap:12px">
+      <div style="flex:1">
+        <div style="color:#fff;font-size:19px;font-weight:800">Selamat Pagi,<br>Ibu <span id="home-name">Rina</span> 👋</div>
+        <div onclick="toast('Usia kehamilan dihitung dari HPHT: 28 minggu (Trimester 3)')" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);padding:6px 12px;border-radius:999px;color:#CBD8E4;font-size:11.5px;font-weight:700;cursor:pointer">🤰 Kehamilan 28 Minggu ▾</div>
+      </div>
+      <div style="position:relative;cursor:pointer" onclick="go('s-notif')">
+        <div class="iconcircle" style="background:rgba(255,255,255,.1);color:#fff">🔔</div>
+        <span style="position:absolute;top:-2px;right:-2px;width:9px;height:9px;background:var(--pink);border-radius:50%;border:2px solid var(--navy)"></span>
+      </div>
+      <div class="avatar" style="width:38px;height:38px;background:linear-gradient(135deg,#F4577D,#F58FA8);font-size:14px;cursor:pointer" onclick="go('s-profile')">R</div>
+    </div>
+  </div>
+  <div class="scroll pad" style="margin-top:-2px">
+    <!-- risk score card -->
+    <div class="card" style="background:linear-gradient(135deg,#13283C,#1C3650);border:none;color:#fff;margin-top:10px;cursor:pointer" onclick="go('s-risk')">
+      <div class="row">
+        <div style="flex:1">
+          <div style="font-size:12.5px;font-weight:700;color:#9FB3C6">Smart Risk Score</div>
+          <div style="font-size:34px;font-weight:800;margin:4px 0 8px">68<span style="font-size:15px;color:#7A92A8;font-weight:600">/100</span></div>
+          <span class="chip amber">Risiko Sedang</span>
+        </div>
+        <div class="ring">
+          <svg width="92" height="92"><circle cx="46" cy="46" r="38" stroke="#28415B" stroke-width="9" fill="none"/><circle cx="46" cy="46" r="38" stroke="var(--amber)" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="238.7" stroke-dashoffset="76.4"/></svg>
+          <div class="num"><span style="font-size:20px">🧭</span></div>
+        </div>
+      </div>
+      <button class="btn" style="margin-top:14px;padding:11px;font-size:13px" onclick="event.stopPropagation();go('s-risk')">Lihat Detail</button>
+    </div>
+    <!-- ringkasan -->
+    <div class="sectionhead"><h2>Ringkasan Hari Ini</h2><a onclick="toast('Menampilkan semua data pemantauan harian')">Lihat Semua ›</a></div>
+    <div class="card" style="padding:6px 16px">
+      <div class="sumrow" onclick="go('s-janin')"><div class="iconcircle" style="background:var(--pink-soft)">❤️</div><span>Detak Jantung</span><span class="tag-r" style="color:var(--green)">Normal</span></div>
+      <div class="sumrow" onclick="go('s-risk')"><div class="iconcircle" style="background:var(--amber-soft)">🩺</div><span>Tekanan Darah</span><span class="tag-r" style="color:#C98C12">Perlu Perhatian</span></div>
+      <div class="sumrow" onclick="toast('Asupan nutrisi hari ini: 1.850 kkal — sesuai target trimester 3')"><div class="iconcircle" style="background:var(--green-soft)">🥗</div><span>Nutrisi</span><span class="tag-r" style="color:var(--green)">Baik</span></div>
+      <div class="sumrow" onclick="toast('Durasi tidur tadi malam: 6 jam. Target: 7–8 jam')"><div class="iconcircle" style="background:var(--blue-soft)">🌙</div><span>Tidur</span><span class="tag-r" style="color:var(--blue)">6 Jam</span></div>
+      <div class="sumrow" style="border:none" onclick="toast('Aktivitas hari ini: 4.500 langkah — terus bergerak ringan ya, Bu!')"><div class="iconcircle" style="background:var(--teal-soft)">👟</div><span>Aktivitas</span><span class="tag-r" style="color:var(--teal)">4.500 langkah</span></div>
+    </div>
+    <!-- quick action -->
+    <div class="sectionhead"><h2>Quick Action</h2></div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:8px">
+      <div class="qa" onclick="go('s-checkin')"><div class="iconcircle" style="background:var(--pink-soft);width:46px;height:46px;border-radius:15px">📝</div><span>Check-In<br>Hari Ini</span></div>
+      <div class="qa" onclick="go('s-chat')"><div class="iconcircle" style="background:var(--navy);color:#fff;width:46px;height:46px;border-radius:15px">💬</div><span>Chat AI</span></div>
+      <div class="qa" onclick="go('s-tele')"><div class="iconcircle" style="background:var(--blue-soft);width:46px;height:46px;border-radius:15px">📞</div><span>Konsultasi<br>Bidan</span></div>
+      <div class="qa" onclick="go('s-jadwal')"><div class="iconcircle" style="background:var(--teal-soft);width:46px;height:46px;border-radius:15px">📅</div><span>Jadwal<br>Kontrol</span></div>
+    </div>
+  </div>
+  <nav class="bottomnav">
+    <button class="on" onclick="go('s-home')"><span class="ni">🏠</span>Beranda</button>
+    <button onclick="go('s-jadwal')"><span class="ni">🗓️</span>Jadwal</button>
+    <button onclick="go('s-komunitas')"><span class="ni">👥</span>Komunitas</button>
+    <button onclick="go('s-notif')"><span class="ni">🔔</span>Notifikasi</button>
+    <button onclick="go('s-profile')"><span class="ni">👤</span>Profil</button>
+  </nav>
+</section>
+<style>
+.sumrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13.5px;font-weight:700;color:var(--ink);cursor:pointer}
+.qa{display:flex;flex-direction:column;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px 4px;cursor:pointer;text-align:center;font-size:10.5px;font-weight:700;color:var(--ink-2);box-shadow:0 2px 8px rgba(12,27,42,.04)}
+.qa:active{transform:scale(.95)}
+</style>
+
+<!-- ============ 5. DAILY CHECK-IN ============ -->
+<section class="screen" id="s-checkin">
+  <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮ ⏤ ▰</span></div>
+  <div class="topbar"><div class="backbtn" onclick="go('s-home')">‹</div><h1>Check-In Hari Ini</h1></div>
+  <div style="display:flex;align-items:center;justify-content:center;gap:0;padding:6px 30px 2px" id="ci-steps"></div>
+  <div class="muted" style="text-align:center;margin:6px 0 2px;font-weight:600" id="ci-stepLabel">Langkah 1 dari 4</div>
+  <div class="scroll pad" id="ci-body"></div>
+  <div style="padding:0 18px 18px;flex:none"><button class="btn" id="ci-next" onclick="ciNext()">Selanjutnya</button></div>
+</section>
+
+<!-- ============ 6. AI PREGNANCY COMPANION ============ -->
+<section class="screen" id="s-chat" style="background:#FBF4F6">
+  <div style="background:var(--navy);flex:none">
+    <div class="statusbar light"><span>9:41</span><span class="icons">▮▮▮ ⏤ ▰</span></div>
+    <div style="display:flex;align-items:center;gap:11px;padding:8px 16px 14px">
+      <div class="backbtn" style="background:rgba(255,255,255,.1);border:none;color:#fff" onclick="go('s-home')">‹</div>
+      <div class="avatar" style="width:38px;height:38px;background:linear-gradient(135deg,var(--teal),#5FE0D4);font-size:17px">🤖</div>
+      <div>
+        <div style="color:#fff;font-size:14.5px;font-weight:800">AI Pregnancy Companion</div>
+        <div style="color:var(--teal);font-size:11px;font-weight:700">● Online</div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll" id="chat-log" style="padding:16px 16px 8px;display:flex;flex-direction:column;gap:10px"></div>
+  <div style="flex:none;display:flex;gap:8px;overflow-x:auto;padding:6px 16px;scrollbar-width:none" id="chat-sugg"></div>
+  <div style="flex:none;display:flex;gap:10px;padding:10px 16px calc(16px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)">
+    <input id="chat-in" type="text" placeholder="Tanya apa saja..." style="flex:1;padding:13px 16px;border:1.5px solid var(--line);border-radius:999px;font-family:inherit;font-size:13.5px;outline:none" onkeydown="if(event.key==='Enter')sendChat()">
+    <button onclick="sendChat()" style="width:46px;height:46px;border-radius:50%;border:none;background:var(--pink);color:#fff;font-size:17px;cursor:pointer;flex:none;box-shadow:0 6px 16px rgba(244,87,125,.35)">➤</button>
+  </div>
+</section>
+<style>
+.bub{max-width:82%;padding:12px 14px;border-radius:17px;font-size:13px;line-height:1.55;white-space:pre-line}
+.bub.user{align-self:flex-end;background:var(--pink);color:#fff;border-bottom-right-radius:5px}
+.bub.bot{align-self:flex-start;background:#fff;color:var(--ink);border:1px solid var(--line);border-bottom-left-radius:5px;box-shadow:0 2px 8px rgba(12,27,42,.05)}
+.bub .t{display:block;font-size:10px;opacity:.65;margin-top:6px;text-align:right}
+.suggchip{flex:none;padding:8px 14px;border-radius:999px;border:1.5px solid var(--pink-line);background:#fff;color:var(--pink);font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer}
+</style>
+
+<!-- ============ 7. SMART RISK SCORE DETAIL ============ -->
+<section class="screen" id="s-risk">
+  <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮ ⏤ ▰</span></div>
+  <div class="topbar"><div class="backbtn" onclick="go('s-home')">‹</div><h1>Detail Risiko</h1></div>
+  <div class="scroll pad">
+    <div style="text-align:center;padding:8px 0 4px">
+      <div class="ring" style="width:150px;height:150px;margin:0 auto">
+        <svg width="150" height="150"><circle cx="75" cy="75" r="63" stroke="#F0E4D2" stroke-width="13" fill="none"/><circle cx="75" cy="75" r="63" stroke="var(--amber)" stroke-width="13" fill="none" stroke-linecap="round" stroke-dasharray="395.8" stroke-dashoffset="126.7"/></svg>
+        <div class="num"><span style="font-size:38px;font-weight:800;color:var(--ink)">68<span style="font-size:15px;color:var(--ink-3)">/100</span></span></div>
+      </div>
+      <div style="margin-top:10px"><span class="chip amber" style="font-size:12.5px;padding:8px 16px">Risiko Sedang</span></div>
+      <p class="muted" style="margin-top:10px;max-width:260px;margin-left:auto;margin-right:auto;line-height:1.5">Skor Anda lebih tinggi dari 65% ibu hamil di usia kehamilan sama</p>
+    </div>
+    <div class="sectionhead"><h2>Faktor Penyebab</h2></div>
+    <div class="card" style="padding:6px 16px">
+      <div class="riskrow"><div class="iconcircle" style="background:var(--red-soft)">🩺</div><div><b>Tekanan darah meningkat</b><div class="muted">130/85 mmHg pagi ini</div></div><span class="tag-r" style="color:var(--red)">+20</span></div>
+      <div class="riskrow"><div class="iconcircle" style="background:var(--amber-soft)">🦶</div><div><b>Pembengkakan kaki</b><div class="muted">Dilaporkan 3 hari berturut-turut</div></div><span class="tag-r" style="color:#C98C12">+15</span></div>
+      <div class="riskrow"><div class="iconcircle" style="background:var(--blue-soft)">🌙</div><div><b>Kualitas tidur kurang</b><div class="muted">Rata-rata 5,8 jam/malam</div></div><span class="tag-r" style="color:#C98C12">+15</span></div>
+      <div class="riskrow"><div class="iconcircle" style="background:var(--pink-soft)">📋</div><div><b>Riwayat hipertensi</b><div class="muted">Riwayat keluarga</div></div><span class="tag-r" style="color:#C98C12">+10</span></div>
+      <div class="riskrow" style="border:none"><div class="iconcircle" style="background:var(--teal-soft)">👟</div><div><b>Aktivitas fisik kurang</b><div class="muted">Di bawah target mingguan</div></div><span class="tag-r" style="color:var(--teal)">+8</span></div>
+    </div>
+    <div class="sectionhead"><h2>Rekomendasi AI</h2></div>
+    <div class="card" style="background:var(--pink-soft);border-color:var(--pink-line)">
+      <div class="row"><span style="font-size:28px">🛌</span>
+        <div><b style="font-size:13.5px">Perbanyak istirahat</b>
+        <div class="muted" style="margin-top:3px;line-height:1.5;color:#A05A6E">Tidur minimal 7–8 jam per hari dan istirahat siang 1–2 jam.</div></div>
+      </div>
+    </div>
+    <div class="card" style="background:var(--teal-soft);border-color:#BCEAE4;margin-top:10px">
+      <div class="row"><span style="font-size:28px">🧂</span>
+        <div><b style="font-size:13.5px">Kurangi asupan garam</b>
+        <div class="muted" style="margin-top:3px;line-height:1.5;color:#3E7A72">Batasi makanan tinggi natrium untuk membantu mengontrol tekanan darah.</div></div>
+      </div>
+    </div>
+    <button class="btn" style="margin-top:16px" onclick="go('s-tele')">Konsultasi dengan Bidan</button>
+  </div>
+</section>
+<style>.riskrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}.riskrow b{font-size:13px;color:var(--ink)}</style>
+
+<!-- ============ 8. MONITORING JANIN ============ -->
+<section class="screen" id="s-janin">
+  <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮ ⏤ ▰</span></div>
+  <div class="topbar"><div class="backbtn" onclick="go('s-home')">‹</div><h1>Pantau Janin</h1></div>
+  <div class="scroll pad">
+    <div class="row" style="justify-content:space-between;padding:4px 4px 14px">
+      <div><div class="muted" style="font-weight:600">Usia Kehamilan</div>
+        <div style="font-size:24px;font-weight:800;color:var(--ink)">28 Minggu</div>
+        <div class="muted">(Trimester 3)</div></div>
+      <div style="width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FDE8EE,#F9C9D6);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 6px rgba(244,87,125,.12)">
+        <svg width="76" height="76" viewBox="0 0 80 80"><ellipse cx="40" cy="33" rx="17" ry="16" fill="#E78A66"/><path d="M40 46c-12 0-19 8-18 18 0 0 8 6 18 6s18-6 18-6c1-10-6-18-18-18z" fill="#E78A66"/><circle cx="34" cy="31" r="1.8" fill="#7A3B22"/><circle cx="46" cy="31" r="1.8" fill="#7A3B22"/><path d="M36 39q4 2.5 8 0" stroke="#7A3B22" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+    <div class="card" style="padding:6px 16px">
+      <div class="sumrow" onclick="toast('Detak jantung janin 145 bpm — dalam rentang normal (120–160 bpm)')"><div class="iconcircle" style="background:var(--pink-soft)">💗</div><span>Detak Jantung Janin</span><span class="tag-r" style="color:var(--ink)">145 bpm</span></div>
+      <div class="sumrow" onclick="toast('Estimasi berat janin minggu ke-28: 1,1 kg — sesuai kurva pertumbuhan')"><div class="iconcircle" style="background:var(--blue-soft)">⚖️</div><span>Berat Janin (Estimasi)</span><span class="tag-r" style="color:var(--ink)">1,1 Kg</span></div>
+      <div class="sumrow" onclick="toast('Posisi kepala di bawah (cephalic) — posisi ideal menjelang persalinan')"><div class="iconcircle" style="background:var(--green-soft)">🔄</div><span>Posisi Janin</span><span class="tag-r" style="color:var(--ink)">Kepala di bawah</span></div>
+      <div class="sumrow" style="border:none" onclick="toast('Volume air ketuban dalam batas normal berdasarkan USG terakhir')"><div class="iconcircle" style="background:var(--teal-soft)">💧</div><span>Air Ketuban</span><span class="tag-r" style="color:var(--green)">Normal</span></div>
+    </div>
+    <div class="card" style="background:var(--pink-soft);border-color:var(--pink-line);margin-top:14px">
+      <div class="row"><span style="font-size:20px">🕗</span><div style="font-size:12.5px;font-weight:700;color:#A05A6E">Data terakhir diperbarui<br><span style="font-weight:600;opacity:.8">hari ini 08:30</span></div></div>
+    </div>
+    <button class="btn" style="margin-top:16px" onclick="toast('Riwayat pemantauan janin: 12 catatan sejak minggu ke-12 📊')">Lihat Riwayat</button>
+  </div>
+</section>
+
+<!-- ============ 9. JADWAL KONTROL ============ -->
+<section class="screen" id="s-jadwal">
+  <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮ ⏤ ▰</span></div>
+  <div class="topbar"><div class="backbtn" onclick="go('s-home')">‹</div><h1>Jadwal Kontrol</h1></div>
+  <div class="pad" style="padding-bottom:0">
+    <div class="tabs">
+      <button class="tab on" id="jt-datang" onclick="jadTab('datang')">Mendatang</button>
+      <button class="tab" id="jt-riwayat" onclick="jadTab('riwayat')">Riwayat</button>
+    </div>
+  </div>
+  <div class="scroll pad" id="jadwal-list"></div>
+  <div style="padding:0 18px 14px;flex:none"><button class="btn" onclick="openModal('m-jadwal')">+ Tambah Jadwal</button></div>
+  <nav class="bottomnav">
+    <button onclick="go('s-home')"><span class="ni">🏠</span>Beranda</button>
+    <button class="on"><span class="ni">🗓️</span>Jadwal</button>
+    <button onclick="go('s-komunitas')"><span class="ni">👥</span>Komunitas</button>
+    <button onclick="go('s-notif')"><span class="ni">🔔</span>Notifikasi</button>
+    <button onclick="go('s-profile')"><span class="ni">👤</span>Profil</button>
+  </nav>
+</section>
+
+<!-- ============ 10. TELEMEDICINE ============ -->
+<section class="screen" id="s-tele">
+  <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮ ⏤ ▰</span></div>
+  <div class="topbar"><div class="backbtn" onclick="go('s-home')">‹</div><h1>Konsultasi Online</h1></div>
+  <div class="pad" style="padding-bottom:0">
+    <div class="muted" style="font-weight:700;margin-bottom:8px">Pilih Tenaga Kesehatan</div>
+    <div class="tabs" id="tele-tabs">
+      <button class="tab on" onclick="teleFilter('Semua',this)">Semua</button>
+      <button class="tab" onclick="teleFilter('Dokter',this)">Dokter</button>
+      <button class="tab" onclick="teleFilter('Bidan',this)">Bidan</button>
+      <button class="tab" onclick="teleFilter('Konselor',this)">Konselor</button>
+    </div>
+  </div>
+  <div class="scroll pad" id="tele-list"></div>
+  <div style="flex:none;display:flex;gap:10px;padding:0 18px 16px">
+    <button class="telebtn" onclick="go('s-chat')"><span style="font-size:18px">💬</span>Chat Langsung</button>
+    <button class="telebtn" onclick="callModal('Video Call')"><span style="font-size:18px">📹</span>Video Call</button>
+    <button class="telebtn" onclick="callModal('Voice Call')"><span style="font-size:18px">📞</span>Voice Call</button>
+  </div>
+</section>
+<style>
+.telebtn{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 4px;border-radius:15px;border:1.5px solid var(--pink-line);background:var(--pink-soft);color:var(--pink-dark);font-family:inherit;font-size:10.5px;font-weight:700;cursor:pointer}
+.docrow{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.docrow .info{flex:1;min-width:0}
+.docrow .info b{font-size:13.5px;color:var(--ink);display:block}
+.docrow .konsul{padding:8px 14px;border-radius:11px;border:none;background:var(--pink);color:#fff;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;flex:none}
+</style>
+
+<!-- ============ 11. KOMUNITAS ============ -->
+<section class="screen" id="s-komunitas">
+  <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮ ⏤ ▰</span></div>
+  <div class="topbar"><div class="backbtn" onclick="go('s-home')">‹</div><h1>Komunitas</h1></div>
+  <div class="pad" style="padding-bottom:0">
+    <input type="text" placeholder="🔍  Cari topik, pengguna, dll" style="width:100%;padding:12px 16px;border:1.5px solid var(--line);border-radius:13px;font-family:inherit;font-size:13px;outline:none;background:#fff" oninput="toastOnce('Fitur pencarian aktif pada versi rilis')">
+    <div class="tabs" style="margin-top:11px">
+      <button class="tab on" onclick="komTab(this)">Untuk Anda</button>
+      <button class="tab" onclick="komTab(this)">Populer</button>
+      <button class="tab" onclick="komTab(this)">Terbaru</button>
+    </div>
+  </div>
+  <div class="scroll pad" id="kom-feed"></div>
+  <button onclick="openModal('m-post')" style="position:absolute;right:18px;bottom:86px;width:54px;height:54px;border-radius:50%;border:none;background:var(--green);color:#fff;font-size:26px;cursor:pointer;box-shadow:0 10px 24px rgba(52,199,123,.4);z-index:10">＋</button>
+  <nav class="bottomnav">
+    <button onclick="go('s-home')"><span class="ni">🏠</span>Beranda</button>
+    <button onclick="go('s-jadwal')"><span class="ni">🗓️</span>Jadwal</button>
+    <button class="on"><span class="ni">👥</span>Komunitas</button>
+    <button onclick="go('s-notif')"><span class="ni">🔔</span>Notifikasi</button>
+    <button onclick="go('s-profile')"><span class="ni">👤</span>Profil</button>
+  </nav>
+</section>
+
+<!-- ============ 12. DASHBOARD BIDAN ============ -->
+<section class="screen" id="s-bidan" style="background:var(--navy)">
+  <div class="statusbar light"><span>9:41</span><span class="icons">▮▮▮ ⏤ ▰</span></div>
+  <div style="display:flex;align-items:center;gap:11px;padding:10px 18px;flex:none">
+    <div class="avatar" style="width:40px;height:40px;background:linear-gradient(135deg,var(--teal),#5FE0D4);font-size:15px">SA</div>
+    <div style="flex:1">
+      <div style="color:#fff;font-size:14.5px;font-weight:800">Dashboard</div>
+      <div style="color:#8AA1B8;font-size:11.5px;font-weight:600">Bidan Siti Aisyah</div>
+    </div>
+    <div onclick="toast('Filter periode: Hari Ini / Minggu Ini / Bulan Ini')" style="color:#CBD8E4;font-size:12px;font-weight:700;background:rgba(255,255,255,.08);padding:7px 13px;border-radius:999px;cursor:pointer">Hari Ini ▾</div>
+  </div>
+  <div class="scroll" style="padding:6px 18px 14px">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:9px">
+      <div class="statcard" onclick="bidanFilter('Semua')"><b style="color:#fff">87</b><span>Total Pasien</span></div>
+      <div class="statcard" onclick="bidanFilter('Risiko Tinggi')"><b style="color:var(--red)">2</b><span>Risiko Tinggi</span></div>
+      <div class="statcard" onclick="bidanFilter('Perlu Perhatian')"><b style="color:var(--amber)">7</b><span>Perlu Perhatian</span></div>
+      <div class="statcard" onclick="bidanFilter('Normal')"><b style="color:var(--green)">42</b><span>Normal</span></div>
+    </div>
+    <div class="sectionhead"><h2 style="color:#fff">Daftar Pasien</h2></div>
+    <div style="display:flex;gap:9px;margin-bottom:12px">
+      <input type="text" id="bidan-search" placeholder="🔍  Cari pasien..." oninput="renderPasien()" style="flex:1;padding:11px 14px;border-radius:12px;border:1px solid var(--navy-3);background:var(--navy-2);color:#fff;font-family:inherit;font-size:12.5px;outline:none">
+      <div onclick="bidanFilter('Semua')" style="color:#CBD8E4;font-size:12px;font-weight:700;background:var(--navy-2);border:1px solid var(--navy-3);padding:0 14px;border-radius:12px;cursor:pointer;display:flex;align-items:center" id="bidan-filterlabel">Semua ▾</div>
+    </div>
+    <div id="pasien-list"></div>
+  </div>
+  <nav class="bottomnav dark">
+    <button class="on"><span class="ni">📊</span>Dashboard</button>
+    <button onclick="toast('Modul manajemen pasien — tersedia di versi rilis')"><span class="ni">👥</span>Pasien</button>
+    <button onclick="toast('3 notifikasi: 2 pasien risiko tinggi perlu tindak lanjut')"><span class="ni">🔔</span>Notifikasi</button>
+    <button onclick="go('s-profile')"><span class="ni">👤</span>Profil</button>
+  </nav>
+</section>
+<style>
+.statcard{background:var(--navy-2);border:1px solid var(--navy-3);border-radius:15px;padding:13px 6px;text-align:center;cursor:pointer}
+.statcard b{display:block;font-size:21px;font-weight:800;margin-bottom:3px}
+.statcard span{font-size:9.5px;font-weight:700;color:#7E94AB;line-height:1.2;display:block}
+.prow{display:flex;align-items:center;gap:11px;background:var(--navy-2);border:1px solid var(--navy-3);border-radius:15px;padding:12px 14px;margin-bottom:9px;cursor:pointer}
+.prow b{color:#fff;font-size:13px;display:block}
+.prow .muted{color:#7E94AB;font-size:11px}
+.prow .score{font-size:18px;font-weight:800;margin-left:auto}
+</style>
+
+<!-- ============ EXTRA: NOTIFIKASI ============ -->
+<section class="screen" id="s-notif">
+  <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮ ⏤ ▰</span></div>
+  <div class="topbar"><div class="backbtn" onclick="go('s-home')">‹</div><h1>Notifikasi</h1></div>
+  <div class="scroll pad">
+    <div class="card" style="margin-bottom:10px;cursor:pointer" onclick="go('s-risk')"><div class="row"><div class="iconcircle" style="background:var(--amber-soft)">⚠️</div><div style="flex:1"><b style="font-size:13px">Tekanan darah perlu perhatian</b><div class="muted" style="margin-top:2px">Cek detail risiko & ikuti rekomendasi AI · 1 jam lalu</div></div></div></div>
+    <div class="card" style="margin-bottom:10px;cursor:pointer" onclick="go('s-jadwal')"><div class="row"><div class="iconcircle" style="background:var(--teal-soft)">📅</div><div style="flex:1"><b style="font-size:13px">Kontrol rutin 3 hari lagi</b><div class="muted" style="margin-top:2px">Kamis, 23 Mei · dr. Amanda Putri, Sp.OG · 2 jam lalu</div></div></div></div>
+    <div class="card" style="margin-bottom:10px;cursor:pointer" onclick="go('s-checkin')"><div class="row"><div class="iconcircle" style="background:var(--pink-soft)">📝</div><div style="flex:1"><b style="font-size:13px">Jangan lupa check-in hari ini</b><div class="muted" style="margin-top:2px">Pantau kondisi harian Anda · 3 jam lalu</div></div></div></div>
+    <div class="card" style="cursor:pointer" onclick="go('s-komunitas')"><div class="row"><div class="iconcircle" style="background:var(--green-soft)">💬</div><div style="flex:1"><b style="font-size:13px">Dewi membalas postingan Anda</b><div class="muted" style="margin-top:2px">"Aku juga sering, biasanya aku rendam air hangat..." · kemarin</div></div></div></div>
+  </div>
+  <nav class="bottomnav">
+    <button onclick="go('s-home')"><span class="ni">🏠</span>Beranda</button>
+    <button onclick="go('s-jadwal')"><span class="ni">🗓️</span>Jadwal</button>
+    <button onclick="go('s-komunitas')"><span class="ni">👥</span>Komunitas</button>
+    <button class="on"><span class="ni">🔔</span>Notifikasi</button>
+    <button onclick="go('s-profile')"><span class="ni">👤</span>Profil</button>
+  </nav>
+</section>
+
+<!-- ============ EXTRA: PROFIL ============ -->
+<section class="screen" id="s-profile">
+  <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮ ⏤ ▰</span></div>
+  <div class="topbar"><div class="backbtn" onclick="go('s-home')">‹</div><h1>Profil</h1></div>
+  <div class="scroll pad">
+    <div style="text-align:center;padding:8px 0 18px">
+      <div class="avatar" style="width:78px;height:78px;background:linear-gradient(135deg,#F4577D,#F58FA8);font-size:28px;margin:0 auto">R</div>
+      <div style="font-size:17px;font-weight:800;color:var(--ink);margin-top:10px">Ibu Rina Wijaya</div>
+      <div class="muted">Kehamilan 28 Minggu · Trimester 3</div>
+    </div>
+    <div class="card" style="padding:6px 16px">
+      <div class="sumrow" onclick="toast('Data kehamilan: HPHT 28 Nov 2025 · HPL 4 Sep 2026')"><div class="iconcircle" style="background:var(--pink-soft)">🤰</div><span>Data Kehamilan</span><span class="tag-r" style="color:var(--ink-3)">›</span></div>
+      <div class="sumrow" onclick="toast('Riwayat kesehatan: riwayat hipertensi keluarga tercatat')"><div class="iconcircle" style="background:var(--blue-soft)">📋</div><span>Riwayat Kesehatan</span><span class="tag-r" style="color:var(--ink-3)">›</span></div>
+      <div class="sumrow" onclick="toast('Perangkat terhubung: Smartwatch (sinkron otomatis) ⌚')"><div class="iconcircle" style="background:var(--teal-soft)">⌚</div><span>Perangkat Terhubung</span><span class="tag-r" style="color:var(--green)">1 Aktif</span></div>
+      <div class="sumrow" style="border:none" onclick="go('s-bidan')"><div class="iconcircle" style="background:var(--navy);color:#fff">🩺</div><span>Mode Bidan / Dokter</span><span class="tag-r" style="color:var(--ink-3)">›</span></div>
+    </div>
+    <button class="btn ghost" style="margin-top:16px;color:var(--red);border-color:#F6D3D3" onclick="go('s-login')">Keluar Akun</button>
+  </div>
+  <nav class="bottomnav">
+    <button onclick="go('s-home')"><span class="ni">🏠</span>Beranda</button>
+    <button onclick="go('s-jadwal')"><span class="ni">🗓️</span>Jadwal</button>
+    <button onclick="go('s-komunitas')"><span class="ni">👥</span>Komunitas</button>
+    <button onclick="go('s-notif')"><span class="ni">🔔</span>Notifikasi</button>
+    <button class="on"><span class="ni">👤</span>Profil</button>
+  </nav>
+</section>
+
+<!-- ============ MODALS ============ -->
+<div class="modal" id="m-jadwal" onclick="if(event.target===this)closeModal('m-jadwal')">
+  <div class="sheet">
+    <div class="grab"></div><h3>Tambah Jadwal Kontrol</h3>
+    <div class="field"><label>Jenis Pemeriksaan</label><select id="nj-jenis"><option>Kontrol Rutin</option><option>USG</option><option>Tes Laboratorium</option><option>Vaksinasi</option></select></div>
+    <div class="field"><label>Tanggal</label><input type="date" id="nj-tgl" value="2026-06-25"></div>
+    <div class="field"><label>Waktu</label><input type="time" id="nj-jam" value="09:00"></div>
+    <div class="field"><label>Tenaga Kesehatan</label><select id="nj-nakes"><option>dr. Amanda Putri, Sp.OG</option><option>Bidan Siti Aisyah, S.ST</option><option>dr. Rina Mutiara, Sp.OG</option></select></div>
+    <div class="field"><label>Lokasi</label><select id="nj-lokasi"><option>Klinik Sehat Ibu</option><option>Puskesmas Cipayung</option><option>RSIA Bunda Tangerang</option></select></div>
+    <button class="btn" onclick="addJadwal()">Simpan Jadwal</button>
+  </div>
+</div>
+
+<div class="modal" id="m-post" onclick="if(event.target===this)closeModal('m-post')">
+  <div class="sheet">
+    <div class="grab"></div><h3>Buat Postingan</h3>
+    <div class="field"><textarea id="np-text" rows="4" placeholder="Bagikan cerita atau pertanyaan Anda ke sesama ibu hamil..."></textarea></div>
+    <button class="btn" onclick="addPost()">Bagikan</button>
+  </div>
+</div>
+
+<div class="modal" id="m-call" onclick="if(event.target===this)closeModal('m-call')">
+  <div class="sheet" style="text-align:center">
+    <div class="grab"></div>
+    <div class="avatar" style="width:74px;height:74px;background:linear-gradient(135deg,#4D8DF6,#7FB0FA);font-size:30px;margin:6px auto 12px" id="call-icon">📹</div>
+    <h3 id="call-title">Video Call</h3>
+    <div class="muted" id="call-doc" style="margin:-6px 0 6px">dr. Amanda Putri, Sp.OG</div>
+    <div style="font-size:22px;font-weight:800;color:var(--ink);margin:8px 0 16px" id="call-timer">Menghubungkan…</div>
+    <button class="btn" style="background:var(--red);box-shadow:0 8px 20px rgba(242,85,85,.3)" onclick="endCall()">Akhiri Panggilan</button>
+  </div>
+</div>
+
+<div class="modal" id="m-pasien" onclick="if(event.target===this)closeModal('m-pasien')">
+  <div class="sheet" id="m-pasien-body"></div>
+</div>
+
+<script>
+/* ========== NAVIGASI ========== */
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const sc=document.querySelector('#'+id+' .scroll'); if(sc) sc.scrollTop=0;
+}
+let toastT;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400)}
+let onced={};function toastOnce(m){if(onced[m])return;onced[m]=1;toast(m)}
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+/* splash auto-advance */
+setTimeout(()=>{if(document.getElementById('s-splash').classList.contains('active'))go('s-onboard')},2800);
+
+/* ========== ONBOARDING ========== */
+const obData=[
+ {e:'🤰',t:'Pantau Kehamilan Lebih Cerdas Bersama <span style="color:var(--pink)">SmartPregna</span>',d:'Dapatkan informasi terpercaya, pantau kesehatan, dan konsultasi dengan tenaga kesehatan kapan saja.'},
+ {e:'🤖',t:'Deteksi Risiko Dini dengan <span style="color:var(--pink)">AI</span>',d:'Smart Risk Score menganalisis data harian Anda untuk mendeteksi tanda bahaya kehamilan lebih awal.'},
+ {e:'🩺',t:'Terhubung dengan <span style="color:var(--pink)">Bidan & Dokter</span>',d:'Konsultasi online via chat, voice, atau video call — tanpa harus antre di fasilitas kesehatan.'}
+];
+let obI=0;
+function obRender(){
+  document.getElementById('ob-slides').innerHTML=`
+   <div style="font-size:84px;margin-bottom:18px;filter:drop-shadow(0 10px 24px rgba(244,87,125,.25))">${obData[obI].e}</div>
+   <h2 style="font-size:21px;font-weight:800;color:var(--ink);line-height:1.35;margin-bottom:12px">${obData[obI].t}</h2>
+   <p class="muted" style="font-size:13.5px;line-height:1.6;max-width:280px;margin:0 auto">${obData[obI].d}</p>`;
+  document.getElementById('ob-dots').innerHTML=obData.map((_,i)=>`<span style="width:${i===obI?22:7}px;height:7px;border-radius:99px;background:${i===obI?'var(--pink)':'var(--line)'};transition:.3s"></span>`).join('');
+}
+function obNext(){if(obI<obData.length-1){obI++;obRender()}else go('s-login')}
+obRender();
+
+/* ========== AUTH ========== */
+function authTab(m){
+  const masuk=m==='masuk';
+  document.getElementById('at-masuk').classList.toggle('on',masuk);
+  document.getElementById('at-daftar').classList.toggle('on',!masuk);
+  document.getElementById('f-nama').style.display=masuk?'none':'block';
+  document.getElementById('auth-btn').textContent=masuk?'Masuk':'Daftar';
+  document.getElementById('auth-sub').textContent=masuk?'Masuk untuk melanjutkan':'Buat akun baru gratis';
+  document.getElementById('auth-btn').onclick=masuk?doLogin:doDaftar;
+}
+function togglePass(){const p=document.getElementById('in-pass');p.type=p.type==='password'?'text':'password'}
+function doLogin(){toast('Berhasil masuk. Selamat datang kembali! 💕');setTimeout(()=>go('s-home'),500)}
+function doDaftar(){const n=document.getElementById('in-nama').value.trim();if(n)document.getElementById('home-name').textContent=n.split(' ')[0];toast('Akun berhasil dibuat 🎉');setTimeout(()=>go('s-home'),500)}
+function socLogin(p){toast('Masuk dengan '+p+'…');setTimeout(()=>go('s-home'),700)}
+
+/* ========== CHECK-IN ========== */
+const moods=[['😄','Sangat Baik'],['🙂','Baik'],['😐','Cukup'],['😟','Kurang'],['😣','Buruk']];
+const keluhanOps=['Mual / Muntah','Pusing','Sakit Kepala','Nyeri Punggung','Kram Kaki','Bengkak','Sesak Nafas','Tidak Ada'];
+let ci={step:1,mood:null,keluhan:[],sistol:'',diastol:'',tidur:7,air:6};
+function ciSteps(){
+  document.getElementById('ci-steps').innerHTML=[1,2,3,4].map((n,i)=>`
+   <div style="width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;flex:none;
+     background:${n<=ci.step?'var(--pink)':'#fff'};color:${n<=ci.step?'#fff':'var(--ink-3)'};border:1.5px solid ${n<=ci.step?'var(--pink)':'var(--line)'}">${n}</div>
+   ${i<3?`<div style="flex:1;height:2px;background:${n<ci.step?'var(--pink)':'var(--line)'}"></div>`:''}`).join('');
+  document.getElementById('ci-stepLabel').textContent='Langkah '+ci.step+' dari 4';
+}
+function ciRender(){
+  ciSteps();const b=document.getElementById('ci-body');
+  document.getElementById('ci-next').textContent=ci.step===4?'Kirim Check-In':'Selanjutnya';
+  if(ci.step===1){
+    b.innerHTML=`<h2 style="font-size:15px;font-weight:800;margin:6px 0 16px">Bagaimana perasaan Anda hari ini?</h2>
+    <div style="display:flex;justify-content:space-between;gap:6px">${moods.map((m,i)=>`
+      <div onclick="ci.mood=${i};ciRender()" style="flex:1;text-align:center;cursor:pointer;padding:12px 2px;border-radius:15px;border:1.5px solid ${ci.mood===i?'var(--pink)':'var(--line)'};background:${ci.mood===i?'var(--pink-soft)':'#fff'}">
+        <div style="font-size:27px">${m[0]}</div><div style="font-size:9.5px;font-weight:700;color:var(--ink-2);margin-top:5px">${m[1]}</div>
+      </div>`).join('')}</div>`;
+  }else if(ci.step===2){
+    b.innerHTML=`<h2 style="font-size:15px;font-weight:800;margin:6px 0 4px">Apakah Anda mengalami keluhan?</h2>
+    <div class="muted" style="margin-bottom:14px">Pilih semua yang sesuai</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">${keluhanOps.map(k=>`
+      <div onclick="ciKeluhan('${k}')" style="padding:13px 10px;text-align:center;border-radius:13px;cursor:pointer;font-size:12px;font-weight:700;
+        border:1.5px solid ${ci.keluhan.includes(k)?'var(--pink)':'var(--line)'};background:${ci.keluhan.includes(k)?'var(--pink-soft)':'#fff'};color:${ci.keluhan.includes(k)?'var(--pink-dark)':'var(--ink-2)'}">${k}</div>`).join('')}</div>`;
+  }else if(ci.step===3){
+    b.innerHTML=`<h2 style="font-size:15px;font-weight:800;margin:6px 0 14px">Catat tanda vital Anda</h2>
+    <div class="card"><div class="field"><label>Tekanan Darah (mmHg)</label>
+      <div style="display:flex;gap:10px;align-items:center">
+        <input type="number" placeholder="120" value="${ci.sistol}" oninput="ci.sistol=this.value" style="text-align:center">
+        <b style="color:var(--ink-3)">/</b>
+        <input type="number" placeholder="80" value="${ci.diastol}" oninput="ci.diastol=this.value" style="text-align:center">
+      </div></div>
+      <div class="field"><label>Durasi Tidur: <span style="color:var(--pink)" id="ci-tidurv">${ci.tidur} jam</span></label>
+        <input type="range" min="3" max="12" value="${ci.tidur}" oninput="ci.tidur=this.value;document.getElementById('ci-tidurv').textContent=this.value+' jam'" style="accent-color:var(--pink)"></div>
+      <div class="field" style="margin:0"><label>Air Putih: <span style="color:var(--teal)" id="ci-airv">${ci.air} gelas</span></label>
+        <input type="range" min="0" max="14" value="${ci.air}" oninput="ci.air=this.value;document.getElementById('ci-airv').textContent=this.value+' gelas'" style="accent-color:var(--teal)"></div>
+    </div>`;
+  }else{
+    const kel=ci.keluhan.length?ci.keluhan.join(', '):'Tidak ada';
+    b.innerHTML=`<h2 style="font-size:15px;font-weight:800;margin:6px 0 14px">Ringkasan Check-In</h2>
+    <div class="card" style="padding:6px 16px">
+      <div class="sumrow"><span>Perasaan</span><span class="tag-r" style="color:var(--ink)">${ci.mood!==null?moods[ci.mood][0]+' '+moods[ci.mood][1]:'—'}</span></div>
+      <div class="sumrow"><span>Keluhan</span><span class="tag-r" style="color:var(--ink);text-align:right;max-width:55%">${kel}</span></div>
+      <div class="sumrow"><span>Tekanan Darah</span><span class="tag-r" style="color:var(--ink)">${ci.sistol||'—'}/${ci.diastol||'—'} mmHg</span></div>
+      <div class="sumrow"><span>Tidur</span><span class="tag-r" style="color:var(--ink)">${ci.tidur} jam</span></div>
+      <div class="sumrow" style="border:none"><span>Air Putih</span><span class="tag-r" style="color:var(--ink)">${ci.air} gelas</span></div>
+    </div>
+    <div class="card" style="background:var(--teal-soft);border-color:#BCEAE4;margin-top:12px"><div class="row"><span style="font-size:20px">🤖</span><div class="muted" style="color:#3E7A72;font-weight:600;line-height:1.5">Data Anda akan dianalisis AI dan diperhitungkan dalam Smart Risk Score.</div></div></div>`;
+  }
+}
+function ciKeluhan(k){
+  if(k==='Tidak Ada'){ci.keluhan=ci.keluhan.includes(k)?[]:['Tidak Ada']}
+  else{ci.keluhan=ci.keluhan.filter(x=>x!=='Tidak Ada');ci.keluhan.includes(k)?ci.keluhan=ci.keluhan.filter(x=>x!==k):ci.keluhan.push(k)}
+  ciRender();
+}
+function ciNext(){
+  if(ci.step===1&&ci.mood===null){toast('Pilih dulu perasaan Anda hari ini ya, Bu 😊');return}
+  if(ci.step<4){ci.step++;ciRender()}
+  else{toast('Check-in terkirim ✅ Smart Risk Score diperbarui');ci={step:1,mood:null,keluhan:[],sistol:'',diastol:'',tidur:7,air:6};ciRender();setTimeout(()=>go('s-home'),700)}
+}
+ciRender();
+
+/* ========== CHAT AI ========== */
+const chatLog=document.getElementById('chat-log');
+function bub(text,who){
+  const d=document.createElement('div');d.className='bub '+who;
+  const now=new Date();const t=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  d.innerHTML=text+`<span class="t">${t}${who==='user'?' ✓✓':''}</span>`;
+  chatLog.appendChild(d);chatLog.scrollTop=chatLog.scrollHeight;
+}
+const botRules=[
+ {k:['pusing','sakit kepala'],r:'Berdasarkan data Anda:\n• Kehamilan 28 minggu\n• Tekanan darah meningkat\n• Keluhan pusing berulang\n\nSaya menyarankan:\n✓ Ukur tekanan darah hari ini\n✓ Istirahat cukup\n✓ Perbanyak minum air putih\n\nJika tekanan darah > 140/90 atau keluhan semakin sering, sebaiknya hubungi bidan atau dokter.'},
+ {k:['mual','muntah'],r:'Mual di trimester 3 bisa terjadi karena rahim menekan lambung. Coba:\n✓ Makan porsi kecil tapi sering\n✓ Hindari makanan berminyak & pedas\n✓ Minum jahe hangat\n\nJika muntah terus-menerus hingga sulit makan, segera konsultasi ke tenaga kesehatan.'},
+ {k:['kram','kaki'],r:'Kram kaki umum di trimester 3 karena perubahan sirkulasi & kebutuhan kalsium. Saran saya:\n✓ Regangkan betis sebelum tidur\n✓ Cukupi kalsium & magnesium\n✓ Rendam kaki air hangat\n\nKeluhan ini juga sering dibahas di Komunitas — banyak ibu berbagi tips di sana 💕'},
+ {k:['makan','nutrisi','gizi'],r:'Untuk minggu ke-28, fokus nutrisi Anda:\n✓ Protein: ikan, telur, tahu-tempe\n✓ Zat besi: sayur hijau, daging tanpa lemak\n✓ Kalsium: susu, ikan teri\n✓ Batasi garam — penting karena tekanan darah Anda sedang dipantau.'},
+ {k:['gerak','tendang','janin'],r:'Di minggu 28, normalnya Anda merasakan minimal 10 gerakan janin dalam 2 jam saat janin aktif. Data terakhir menunjukkan detak jantung janin 145 bpm — normal 👍\n\nJika gerakan terasa jauh berkurang, segera periksa ke fasilitas kesehatan.'},
+ {k:['risiko','skor','score'],r:'Smart Risk Score Anda saat ini 68/100 (Risiko Sedang). Faktor terbesarnya tekanan darah yang meningkat (+20). Anda bisa melihat rinciannya di menu Detail Risiko, dan saya sarankan konsultasi dengan bidan minggu ini.'},
+];
+function botReply(msg){
+  const m=msg.toLowerCase();
+  for(const r of botRules){if(r.k.some(k=>m.includes(k)))return r.r}
+  return 'Terima kasih atas pertanyaannya, Bu. Berdasarkan profil kehamilan Anda (28 minggu, risiko sedang), saya sarankan terus rutin check-in harian agar pemantauan akurat.\n\nUntuk keluhan spesifik, Anda juga bisa langsung konsultasi dengan bidan melalui fitur Konsultasi Online 🩺';
+}
+function sendChat(txt){
+  const inp=document.getElementById('chat-in');
+  const msg=(txt||inp.value).trim();if(!msg)return;
+  inp.value='';bub(msg,'user');
+  const typing=document.createElement('div');typing.className='bub bot';typing.textContent='Mengetik…';typing.style.opacity='.6';
+  chatLog.appendChild(typing);chatLog.scrollTop=chatLog.scrollHeight;
+  setTimeout(()=>{typing.remove();bub(botReply(msg),'bot')},900);
+}
+['Saya sering pusing sejak kemarin','Makanan apa yang baik minggu ini?','Gerakan janin normal seperti apa?','Kenapa skor risiko saya 68?'].forEach(s=>{
+  const b=document.createElement('button');b.className='suggchip';b.textContent=s;b.onclick=()=>sendChat(s);
+  document.getElementById('chat-sugg').appendChild(b);
+});
+bub('Halo Ibu Rina! 👋 Saya AI Pregnancy Companion Anda.\nKehamilan Anda kini memasuki minggu ke-28 (Trimester 3). Ada yang ingin ditanyakan hari ini?','bot');
+
+/* ========== JADWAL ========== */
+let jadwalData=[
+ {tgl:'23',bln:'MEI',hari:'Kamis, 23 Mei 2026',jam:'09.00 WIB',jenis:'Kontrol Rutin',nakes:'dr. Amanda Putri, Sp.OG',lok:'Klinik Sehat Ibu',sisa:'3 hari lagi'},
+ {tgl:'06',bln:'JUN',hari:'Sabtu, 6 Juni 2026',jam:'09.00 WIB',jenis:'USG',nakes:'dr. Amanda Putri, Sp.OG',lok:'Klinik Sehat Ibu',sisa:'17 hari lagi'},
+ {tgl:'20',bln:'JUN',hari:'Sabtu, 20 Juni 2026',jam:'09.00 WIB',jenis:'Kontrol Rutin',nakes:'Bidan Siti Aisyah, S.ST',lok:'Puskesmas Cipayung',sisa:'31 hari lagi'},
+];
+const riwayatData=[
+ {tgl:'09',bln:'MEI',hari:'Sabtu, 9 Mei 2026',jam:'10.00 WIB',jenis:'Kontrol Rutin',nakes:'Bidan Siti Aisyah, S.ST',lok:'Puskesmas Cipayung',sisa:'Selesai ✓'},
+ {tgl:'25',bln:'APR',hari:'Sabtu, 25 April 2026',jam:'09.00 WIB',jenis:'Tes Laboratorium',nakes:'dr. Rina Mutiara, Sp.OG',lok:'RSIA Bunda Tangerang',sisa:'Selesai ✓'},
+];
+let jadMode='datang';
+function jadTab(m){jadMode=m;
+  document.getElementById('jt-datang').classList.toggle('on',m==='datang');
+  document.getElementById('jt-riwayat').classList.toggle('on',m==='riwayat');
+  renderJadwal();
+}
+function renderJadwal(){
+  const data=jadMode==='datang'?jadwalData:riwayatData;
+  document.getElementById('jadwal-list').innerHTML=data.map((j,i)=>`
+  <div class="card" style="display:flex;gap:13px;margin-bottom:11px;align-items:center;cursor:pointer" onclick="toast('Pengingat aktif: H-1 dan 2 jam sebelum jadwal 🔔')">
+    <div style="width:52px;flex:none;text-align:center;background:${jadMode==='datang'?'var(--pink-soft)':'var(--green-soft)'};border-radius:13px;padding:9px 0">
+      <div style="font-size:18px;font-weight:800;color:${jadMode==='datang'?'var(--pink-dark)':'#1F9457'}">${j.tgl}</div>
+      <div style="font-size:9.5px;font-weight:800;color:${jadMode==='datang'?'var(--pink-dark)':'#1F9457'}">${j.bln}</div>
+    </div>
+    <div style="flex:1;min-width:0">
+      <div class="muted" style="font-weight:600">${j.hari} · ${j.jam}</div>
+      <div style="font-size:13.5px;font-weight:800;color:var(--ink);margin:2px 0">${j.jenis}</div>
+      <div class="muted">${j.nakes}</div>
+      <div class="muted">📍 ${j.lok}</div>
+    </div>
+    <span class="chip ${jadMode==='datang'?'amber':'green'}" style="font-size:10px;flex:none">${j.sisa}</span>
+  </div>`).join('')||'<div class="muted" style="text-align:center;padding:30px 0">Belum ada jadwal</div>';
+}
+function addJadwal(){
+  const t=new Date(document.getElementById('nj-tgl').value);
+  const bln=['JAN','FEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOV','DES'][t.getMonth()];
+  const hari=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'][t.getDay()];
+  const diff=Math.max(0,Math.ceil((t-new Date())/86400000));
+  jadwalData.push({tgl:String(t.getDate()).padStart(2,'0'),bln,hari:`${hari}, ${t.getDate()} ${bln} ${t.getFullYear()}`,
+   jam:document.getElementById('nj-jam').value.replace(':','.')+' WIB',jenis:document.getElementById('nj-jenis').value,
+   nakes:document.getElementById('nj-nakes').value,lok:document.getElementById('nj-lokasi').value,sisa:diff+' hari lagi'});
+  closeModal('m-jadwal');jadTab('datang');toast('Jadwal berhasil ditambahkan 📅');
+}
+renderJadwal();
+
+/* ========== TELEMEDICINE ========== */
+const docs=[
+ {n:'dr. Amanda Putri, Sp.OG',role:'Dokter',sub:'Dokter Spesialis Kandungan',r:'4.9',rev:128,c:'#F4577D'},
+ {n:'Bidan Siti Aisyah, S.ST',role:'Bidan',sub:'Bidan',r:'4.8',rev:98,c:'#2EC4B6'},
+ {n:'dr. Rina Mutiara, Sp.OG',role:'Dokter',sub:'Kandungan & Fetomaternal',r:'4.9',rev:76,c:'#4D8DF6'},
+ {n:'Maya Anindya, M.Psi',role:'Konselor',sub:'Konselor Kesehatan Mental Ibu',r:'4.7',rev:54,c:'#F5B82E'},
+];
+function teleFilter(f,btn){
+  document.querySelectorAll('#tele-tabs .tab').forEach(t=>t.classList.remove('on'));btn.classList.add('on');
+  const list=f==='Semua'?docs:docs.filter(d=>d.role===f);
+  document.getElementById('tele-list').innerHTML=list.map(d=>`
+  <div class="docrow">
+    <div class="avatar" style="width:46px;height:46px;background:${d.c};font-size:15px">${d.n.replace(/^(dr\. |Bidan )/,'')[0]}</div>
+    <div class="info"><b>${d.n}</b><div class="muted">${d.sub}</div>
+      <div style="font-size:11px;margin-top:2px"><span style="color:var(--amber)">★ ${d.r}</span> <span class="muted">(${d.rev})</span> · <span style="color:var(--green);font-weight:700">● Online</span></div></div>
+    <button class="konsul" onclick="startKonsul('${d.n}')">Konsultasi</button>
+  </div>`).join('');
+}
+function startKonsul(n){curDoc=n;toast('Memulai sesi konsultasi dengan '+n.split(',')[0]+' 💬');setTimeout(()=>go('s-chat'),600)}
+let curDoc='dr. Amanda Putri, Sp.OG';
+teleFilter('Semua',document.querySelector('#tele-tabs .tab'));
+
+/* ========== CALL MODAL ========== */
+let callInt;
+function callModal(type){
+  document.getElementById('call-title').textContent=type;
+  document.getElementById('call-icon').textContent=type==='Video Call'?'📹':'📞';
+  document.getElementById('call-doc').textContent=curDoc;
+  openModal('m-call');let s=0;
+  document.getElementById('call-timer').textContent='Menghubungkan…';
+  clearInterval(callInt);
+  setTimeout(()=>{callInt=setInterval(()=>{s++;document.getElementById('call-timer').textContent='⏱ '+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},1000)},1500);
+}
+function endCall(){clearInterval(callInt);closeModal('m-call');toast('Panggilan berakhir. Ringkasan dikirim ke riwayat konsultasi 📄')}
+
+/* ========== KOMUNITAS ========== */
+let posts=[
+ {nama:'Rina',mg:'28 Minggu',waktu:'2 jam lalu',c:'#F4577D',teks:'Ada yang sering kram kaki saat trimester ketiga? Bagaimana cara mengatasinya?',like:32,kom:15,liked:false},
+ {nama:'Dewi',mg:'30 Minggu',waktu:'1 jam lalu',c:'#2EC4B6',teks:'Aku juga sering, biasanya aku rendam air hangat dan pijat ringan 😊',like:18,kom:4,liked:false},
+ {nama:'Sari',mg:'27 Minggu',waktu:'30 menit lalu',c:'#F5B82E',teks:'Perbanyak minum air putih dan makan pisang, juga membantu!',like:11,kom:2,liked:false},
+];
+function renderFeed(){
+  document.getElementById('kom-feed').innerHTML=posts.map((p,i)=>`
+  <div class="card" style="margin-bottom:11px">
+    <div class="row" style="margin-bottom:9px">
+      <div class="avatar" style="width:38px;height:38px;background:${p.c};font-size:14px">${p.nama[0]}</div>
+      <div><b style="font-size:13px;color:var(--ink)">${p.nama}</b><div class="muted">${p.mg}</div></div>
+      <span class="muted" style="margin-left:auto">${p.waktu}</span>
+    </div>
+    <div style="font-size:13.5px;color:var(--ink);line-height:1.55">${p.teks}</div>
+    <div style="display:flex;gap:18px;margin-top:11px;font-size:12px;font-weight:700;color:var(--ink-2)">
+      <span style="cursor:pointer;color:${p.liked?'var(--pink)':'inherit'}" onclick="likePost(${i})">${p.liked?'❤️':'🤍'} ${p.like}</span>
+      <span style="cursor:pointer" onclick="toast('Membuka ${p.kom} komentar 💬')">💬 ${p.kom}</span>
+      <span style="cursor:pointer;margin-left:auto" onclick="toast('Tautan postingan disalin 🔗')">↗ Bagikan</span>
+    </div>
+  </div>`).join('');
+}
+function likePost(i){posts[i].liked=!posts[i].liked;posts[i].like+=posts[i].liked?1:-1;renderFeed()}
+function komTab(btn){document.querySelectorAll('#s-komunitas .tab').forEach(t=>t.classList.remove('on'));btn.classList.add('on');
+  posts=[...posts].reverse();renderFeed()}
+function addPost(){
+  const t=document.getElementById('np-text').value.trim();
+  if(!t){toast('Tulis dulu isi postingannya ya, Bu 😊');return}
+  posts.unshift({nama:'Rina',mg:'28 Minggu',waktu:'Baru saja',c:'#F4577D',teks:t,like:0,kom:0,liked:false});
+  document.getElementById('np-text').value='';closeModal('m-post');renderFeed();toast('Postingan dibagikan ke komunitas 🎉');
+}
+renderFeed();
+
+/* ========== DASHBOARD BIDAN ========== */
+const pasien=[
+ {n:'Rina A.',mg:'28 Minggu',skor:68,st:'Risiko Sedang',c:'#F4577D',warna:'var(--amber)'},
+ {n:'Dewi L.',mg:'30 Minggu',skor:72,st:'Risiko Tinggi',c:'#4D8DF6',warna:'var(--red)'},
+ {n:'Sari P.',mg:'27 Minggu',skor:35,st:'Normal',c:'#F5B82E',warna:'var(--green)'},
+ {n:'Yuni K.',mg:'24 Minggu',skor:40,st:'Normal',c:'#2EC4B6',warna:'var(--green)'},
+ {n:'Maya T.',mg:'32 Minggu',skor:75,st:'Risiko Tinggi',c:'#9B6DF4',warna:'var(--red)'},
+ {n:'Lia H.',mg:'19 Minggu',skor:52,st:'Perlu Perhatian',c:'#F58FA8',warna:'var(--amber)'},
+];
+let bidanF='Semua';
+function bidanFilter(f){bidanF=f;document.getElementById('bidan-filterlabel').textContent=f+' ▾';renderPasien()}
+function stMatch(p){
+  if(bidanF==='Semua')return true;
+  if(bidanF==='Risiko Tinggi')return p.st==='Risiko Tinggi';
+  if(bidanF==='Perlu Perhatian')return p.st==='Perlu Perhatian'||p.st==='Risiko Sedang';
+  if(bidanF==='Normal')return p.st==='Normal';
+  return true;
+}
+function renderPasien(){
+  const q=(document.getElementById('bidan-search').value||'').toLowerCase();
+  const list=pasien.filter(p=>stMatch(p)&&p.n.toLowerCase().includes(q));
+  document.getElementById('pasien-list').innerHTML=list.map((p,i)=>`
+  <div class="prow" onclick="openPasien('${p.n}','${p.mg}',${p.skor},'${p.st}')">
+    <div class="avatar" style="width:40px;height:40px;background:${p.c};font-size:14px">${p.n[0]}</div>
+    <div><b>${p.n}</b><span class="muted">${p.mg}</span></div>
+    <span class="score" style="color:${p.warna}">${p.skor}</span>
+    <span class="chip" style="background:rgba(255,255,255,.07);color:${p.warna};font-size:10px;flex:none">${p.st}</span>
+  </div>`).join('')||'<div style="color:#7E94AB;text-align:center;padding:24px 0;font-size:12.5px">Tidak ada pasien yang cocok</div>';
+}
+function openPasien(n,mg,skor,st){
+  document.getElementById('m-pasien-body').innerHTML=`
+   <div class="grab"></div><h3>${n} · ${mg}</h3>
+   <div class="card" style="padding:6px 16px;margin-bottom:14px">
+     <div class="sumrow"><span>Smart Risk Score</span><span class="tag-r" style="color:var(--ink)">${skor}/100 — ${st}</span></div>
+     <div class="sumrow"><span>Check-in terakhir</span><span class="tag-r" style="color:var(--ink)">Hari ini 08.30</span></div>
+     <div class="sumrow" style="border:none"><span>Kontrol berikutnya</span><span class="tag-r" style="color:var(--ink)">23 Mei 2026</span></div>
+   </div>
+   <button class="btn" style="margin-bottom:10px" onclick="closeModal('m-pasien');toast('Pesan tindak lanjut dikirim ke ${n} 💬')">Kirim Pesan Tindak Lanjut</button>
+   <button class="btn ghost" onclick="closeModal('m-pasien');toast('Rekam medis lengkap tersedia di versi rilis 📋')">Lihat Rekam Medis</button>`;
+  openModal('m-pasien');
+}
+renderPasien();
+</script>
+</div>
+</body>
+</html>
